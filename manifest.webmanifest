@@ -1,0 +1,17 @@
+{
+  "name": "My Daily Tracker",
+  "short_name": "Daily Tracker",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8fb",
+  "theme_color": "#8b4668",
+  "description": "Personal puja and alternate-day milk tracker",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

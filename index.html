@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#8b4668"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>My Daily Tracker</title>
+<style>
+:root{--p:#8b4668;--bg:#fff8fb;--line:#f0dce5;--muted:#786b75}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#342531;font:16px/1.45 system-ui,sans-serif}
+header{background:linear-gradient(135deg,#8b4668,#b66d8d);color:white;padding:26px 18px}
+header div,main{max-width:720px;margin:auto}h1{margin:0;font-size:28px}header p{margin:5px 0 0}
+main{padding:18px 14px}.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;border-radius:11px;padding:11px 14px;font:inherit;cursor:pointer}
+.tab,.secondary{background:#f4e6ed;color:var(--p);font-weight:650}.tab.active,.primary{background:var(--p);color:white}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 5px}.sub,.note{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #f5e9ee}
+.row input{width:21px;height:21px;accent-color:var(--p)}.date{font-weight:650}.row small{display:block;color:var(--muted)}
+.row.done .date{text-decoration:line-through;color:#93828c}.pill{margin-left:auto;background:#f8e8ef;color:var(--p);border-radius:30px;padding:4px 9px;font-size:12px}
+.progress{height:9px;background:#f4e6ed;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#b66d8d}
+.hidden{display:none!important}input[type=date]{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+</style></head><body>
+<header><div><h1>My Daily Tracker 🌸</h1><p>A gentle space to keep track of your daily commitments.</p></div></header>
+<main>
+<div class="tabs"><button class="tab active" id="pujaTab">🙏 11-Day Puja</button><button class="tab" id="milkTab">🥛 Milk Tracker</button></div>
+<section id="pujaPanel"><div class="card"><h2>Your 11-day puja</h2><p class="sub">14–24 December 2026 · Tick each day after completing your puja.</p>
+<strong id="pujaCount">0 of 11 completed</strong><span class="pill" id="pujaPercent">0%</span><div class="progress"><div class="bar" id="pujaBar"></div></div>
+<div id="pujaDays"></div><div class="actions"><button class="secondary" id="todayBtn">Go to today</button><button class="secondary" id="resetPuja">Reset puja ticks</button></div></div></section>
+<section id="milkPanel" class="hidden"><div class="card"><h2>Alternate-day milk tracker</h2>
+<p class="sub">Choose the first date you received milk. The app will calculate every second day as the next expected date.</p>
+<p><label for="firstMilk"><strong>First milk received date</strong></label><br><input id="firstMilk" type="date"></p>
+<button class="primary" id="saveMilkStart">Save schedule</button><p id="milkNext"><strong>Set your first received date to begin.</strong></p>
+<p><label for="milkReceivedDate"><strong>Milk received on</strong></label><br><input id="milkReceivedDate" type="date"> <button class="primary" id="markMilk">Mark received</button></p>
+<strong id="milkCount">0 deliveries recorded</strong><div id="milkHistory"></div>
+<div class="actions"><button class="secondary" id="undoMilk">Undo latest entry</button></div>
+<p class="note">Your records are saved on this phone in this browser.</p></div></section>
+<div class="card"><h2>Reminder settings</h2><p class="note">Allow notifications if your browser offers them. This app can request notification permission, but reliable scheduled background alerts need a separate reminder service or Android alarm.</p>
+<button class="secondary" id="notifyBtn">Enable notifications</button><p class="note" id="notifyStatus">Notifications have not been enabled.</p></div>
+<footer>Private tracker · Saved on this device · My Daily Tracker</footer></main>
+<script>
+const dates=[["2026-12-14","Monday"],["2026-12-15","Tuesday"],["2026-12-16","Wednesday"],["2026-12-17","Thursday"],["2026-12-18","Friday"],["2026-12-19","Saturday"],["2026-12-20","Sunday"],["2026-12-21","Monday"],["2026-12-22","Tuesday"],["2026-12-23","Wednesday"],["2026-12-24","Thursday"]];
+const $=id=>document.getElementById(id), read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let done=read("mdt_done",[]),milk=read("mdt_milk",[]),start=localStorage.getItem("mdt_start")||"";
+function renderPuja(){ $("pujaDays").innerHTML="";dates.forEach(([d,day],i)=>{let row=document.createElement("label");row.className="row"+(done.includes(d)?" done":"");let cb=document.createElement("input");cb.type="checkbox";cb.checked=done.includes(d);cb.onchange=()=>{done=cb.checked?[...new Set([...done,d])]:done.filter(x=>x!==d);save("mdt_done",done);renderPuja()};let s=document.createElement("span");s.innerHTML=`<span class="date">Day ${i+1} · ${day}</span><small>${new Date(d+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})}</small>`;row.append(cb,s);if(d===new Date().toLocaleDateString("en-CA")){let p=document.createElement("span");p.className="pill";p.textContent="Today";row.append(p)}$("pujaDays").append(row)});let n=dates.filter(([d])=>done.includes(d)).length,p=Math.round(n/11*100);$("pujaCount").textContent=`${n} of 11 completed`;$("pujaPercent").textContent=p+"%";$("pujaBar").style.width=p+"%"}
+function renderMilk(){$("firstMilk").value=start;$("milkReceivedDate").value=new Date().toLocaleDateString("en-CA");$("milkHistory").innerHTML="";[...milk].sort().reverse().forEach(d=>{let r=document.createElement("div");r.className="row";r.textContent="🥛 "+new Date(d+"T12:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+" — Received";$("milkHistory").append(r)});$("milkCount").textContent=`${milk.length} milk deliveries recorded`;if(start){let s=new Date(start+"T12:00:00"),t=new Date();t.setHours(12,0,0,0);let diff=Math.max(0,Math.floor((t-s)/86400000)),n=new Date(s);n.setDate(s.getDate()+Math.ceil(diff/2)*2);if(milk.includes(n.toLocaleDateString("en-CA")))n.setDate(n.getDate()+2);$("milkNext").textContent="Next expected milk date: "+n.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"})}else $("milkNext").textContent="Set your first received date to begin."}
+$("pujaTab").onclick=()=>{$("pujaPanel").classList.remove("hidden");$("milkPanel").classList.add("hidden");$("pujaTab").classList.add("active");$("milkTab").classList.remove("active")};
+$("milkTab").onclick=()=>{$("milkPanel").classList.remove("hidden");$("pujaPanel").classList.add("hidden");$("milkTab").classList.add("active");$("pujaTab").classList.remove("active");renderMilk()};
+$("todayBtn").onclick=()=>{let r=[...$("pujaDays").children].find(x=>x.querySelector(".pill")?.textContent==="Today");if(r)r.scrollIntoView({behavior:"smooth",block:"center"})};
+$("resetPuja").onclick=()=>{if(confirm("Clear all puja ticks?")){done=[];save("mdt_done",done);renderPuja()}};
+$("saveMilkStart").onclick=()=>{start=$("firstMilk").value;localStorage.setItem("mdt_start",start);renderMilk()};
+$("markMilk").onclick=()=>{let d=$("milkReceivedDate").value;if(d&&!milk.includes(d))milk.push(d);save("mdt_milk",milk);renderMilk()};
+$("undoMilk").onclick=()=>{milk.sort();milk.pop();save("mdt_milk",milk);renderMilk()};
+$("notifyBtn").onclick=async()=>{if(!("Notification"in window)){$("notifyStatus").textContent="Notifications are not supported here.";return}let p=await Notification.requestPermission();$("notifyStatus").textContent="Notification permission: "+p;if(p==="granted")new Notification("My Daily Tracker",{body:"Notifications are enabled."})};
+renderPuja();renderMilk();if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script></body></html>
